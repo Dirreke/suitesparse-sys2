@@ -231,6 +231,14 @@ fn build_vendor() -> Result<Library, String> {
         .define("SUITESPARSE_DEMOS", "OFF")
         .define("SUITESPARSE_CONFIG_USE_OPENMP", feature!("openmp"));
 
+    // KLU 及其排序依赖不调用 BLAS，配置阶段也不要求安装 BLAS。
+    if ENABLED_LIBRARIES.iter().all(|library| matches!(*library, "klu" | "amd" | "colamd" | "btf")) {
+        config
+            .define("BLAS_LIBRARIES", "")
+            .define("KLU_USE_CHOLMOD", "OFF")
+            .define("SUITESPARSE_USE_FORTRAN", "OFF");
+    }
+
     let dst = config.build();
     let dst_disp = dst.display();
     let lib_loc = Some(format!("{}/lib", dst_disp));
@@ -270,6 +278,8 @@ fn generate_bindings(suitesparse: &Library) -> Result<(), String> {
 }
 
 fn main() -> Result<(), String> {
+    println!("cargo:rerun-if-env-changed=SUITESPARSE_INCLUDE_DIR");
+    println!("cargo:rerun-if-env-changed=SUITESPARSE_LIBRARY_DIR");
     // try to find suitesparse
     let mut suitesparse = Library::new();
     if let Some(dir) = suitesparse.inc.as_ref() {
@@ -302,6 +312,11 @@ fn main() -> Result<(), String> {
     } else {
         "dylib"
     };
+
+    // 静态链接先列使用方，再列其依赖，配置库放在最后。
+    if suitesparse.is_static {
+        lib_names.reverse();
+    }
 
     for lib_name in &lib_names {
         println!("cargo:rustc-link-lib={}={}", library_type, lib_name);

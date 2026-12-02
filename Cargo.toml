@@ -5,7 +5,7 @@ edition = "2021"
 description = "sys crate for suitesparse library"
 license = "MIT"
 authors = ["Martin Robinson <martinjrobins@gmail.com>", "Richard Lincoln" ]
-repository = "https://github.com/martinjrobins/suitesparse-sys"
+repository = "https://github.com/Dirreke/suitesparse-sys2"
 links = "suitesparse"
 exclude = [
     "vendor/LAGraph/data", "vendor/LAGraph/papers", "vendor/LAGraph/src/benchmark", "vendor/LAGraph/src/test",
