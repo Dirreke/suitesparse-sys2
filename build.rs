@@ -234,7 +234,8 @@ fn build_vendor() -> Result<Library, String> {
     // KLU 及其排序依赖不调用 BLAS，配置阶段也不要求安装 BLAS。
     if ENABLED_LIBRARIES.iter().all(|library| matches!(*library, "klu" | "amd" | "colamd" | "btf")) {
         config
-            .define("BLAS_LIBRARIES", "")
+            .define("SUITESPARSE_REQUIRE_BLAS", "OFF")
+            .define("BLA_VENDOR", "Generic")
             .define("KLU_USE_CHOLMOD", "OFF")
             .define("SUITESPARSE_USE_FORTRAN", "OFF");
     }

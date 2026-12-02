@@ -35,7 +35,7 @@ cargo test --features build_vendor
 cargo test --features build_vendor,static_libraries
 ```
 
-`build_vendor` 使用 `vendor` 子模块固定的 SuiteSparse 7.7.0。构建需要 CMake、
+`build_vendor` 使用 `vendor` 子模块固定的 SuiteSparse 7.14.1。构建需要 CMake 3.23 或更新版本、
 C/C++ 编译器，以及所选组件的依赖。默认 KLU 组合不使用 BLAS；选择 CHOLMOD、
 UMFPACK、SPQR 等组件时，需要另行准备对应依赖。
 
