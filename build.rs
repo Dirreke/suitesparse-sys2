@@ -1,4 +1,4 @@
-use std::{collections::HashSet, env, path::PathBuf};
+use std::{collections::HashSet, env, path::PathBuf, process::Command};
 
 macro_rules! add_if_feature {
     ($s:tt) => {
@@ -195,6 +195,16 @@ impl Library {
 }
 
 fn build_vendor() -> Result<Library, String> {
+    let manifest = PathBuf::from(env::var("CARGO_MANIFEST_DIR").unwrap());
+    if !manifest.join("vendor/CMakeLists.txt").exists() {
+        let status = Command::new("git")
+            .current_dir(&manifest)
+            .args(["submodule", "update", "--init", "--recursive", "--", "vendor"])
+            .status()
+            .expect("无法执行 git submodule update");
+        assert!(status.success(), "SuiteSparse 子模块初始化失败");
+    }
+
     macro_rules! feature {
         ($s:tt) => {
             if cfg!(feature = $s) {
@@ -225,6 +235,7 @@ fn build_vendor() -> Result<Library, String> {
     config
         .define("CMAKE_INSTALL_LIBDIR", "lib")
         .define("CMAKE_INSTALL_INCLUDEDIR", "include")
+        .define("CMAKE_PROJECT_KLU_INCLUDE", manifest.join("klu-options.cmake"))
         .define("BUILD_STATIC_LIBS", static_libraries)
         .define("BUILD_SHARED_LIBS", shared_libraries)
         .define("SUITESPARSE_ENABLE_PROJECTS", build_libraries.join(";"))
@@ -325,6 +336,7 @@ fn main() -> Result<(), String> {
 
     println!("cargo:rerun-if-changed=build.rs");
     println!("cargo:rerun-if-changed=wrapper.h");
+    println!("cargo:rerun-if-changed=klu-options.cmake");
 
     Ok(())
 }

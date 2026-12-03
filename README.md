@@ -1,8 +1,10 @@
 # suitesparse-sys2
 
-SuiteSparse 的 Rust FFI 绑定。此仓库独立维护，保留
-[原项目](https://github.com/martinjrobins/suitesparse-sys) 的提交历史、作者信息和
-Cargo 中的 MIT 许可证声明。原生 SuiteSparse 各组件仍遵循各自的许可证。
+SuiteSparse 的 Rust FFI 绑定。代码 fork 自
+[martinjrobins/suitesparse-sys](https://github.com/martinjrobins/suitesparse-sys)，
+在此基础上继续开发、独立维护。保留原项目的提交历史、作者信息和 MIT 许可证声明。
+原生源码来自 [SuiteSparse](https://github.com/DrTimothyAldenDavis/SuiteSparse)，
+各组件仍遵循各自的许可证。
 
 目前 crate 名仍为 `suitesparse_sys`，版本仍为 `0.1.4`；仓库名中的 `2` 不改变
 Rust 导入方式。尚未向 crates.io 发布新包。
@@ -38,6 +40,8 @@ cargo test --features build_vendor,static_libraries
 `build_vendor` 使用 `vendor` 子模块固定的 SuiteSparse 7.14.1。构建需要 CMake 3.23 或更新版本、
 C/C++ 编译器，以及所选组件的依赖。默认 KLU 组合不使用 BLAS；选择 CHOLMOD、
 UMFPACK、SPQR 等组件时，需要另行准备对应依赖。
+
+GNU 编译器仅对复数 KLU 源码关闭 SLP 向量化，其他源码保留默认优化。
 
 ## 交叉编译
 
