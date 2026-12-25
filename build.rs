@@ -330,8 +330,17 @@ fn main() -> Result<(), String> {
         lib_names.reverse();
     }
 
+    // SuiteSparse 在 MSVC 下用 _static 区分静态库和导入库。保留外部库的原有命名兼容性。
+    let msvc_static = suitesparse.is_static && env::var("CARGO_CFG_TARGET_ENV").as_deref() == Ok("msvc");
     for lib_name in &lib_names {
-        println!("cargo:rustc-link-lib={}={}", library_type, lib_name);
+        let suffix = if msvc_static && suitesparse.lib.as_ref().is_some_and(|dir| {
+            PathBuf::from(dir).join(format!("{lib_name}_static.lib")).is_file()
+        }) {
+            "_static"
+        } else {
+            ""
+        };
+        println!("cargo:rustc-link-lib={library_type}={lib_name}{suffix}");
     }
 
     println!("cargo:rerun-if-changed=build.rs");
